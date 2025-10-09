@@ -1,6 +1,6 @@
 /*!
  * deforayDualBox
- * @version 2.6.1
+ * @version 2.6.2
  * @license MIT
  * Dual listbox jQuery plugin
  * Forked from crlcu/multiselect v2.5.6
@@ -105,20 +105,13 @@
 
                     if (self.callbacks.sort !== false) {
                         self.callbacks.sort = {
-                            left: function (a, b) {
-                                return $(a).data('position') > $(b).data('position') ? 1 : -1;
-                            },
-                            right: function (a, b) {
-                                return $(a).data('position') > $(b).data('position') ? 1 : -1;
-                            },
+                            left: (a, b) => $(a).data('position') > $(b).data('position') ? 1 : -1,
+                            right: (a, b) => $(a).data('position') > $(b).data('position') ? 1 : -1
                         };
                     }
 
                     self.$left.attachIndex();
-
-                    self.$right.each(function (i, select) {
-                        $(select).attachIndex();
-                    });
+                    self.$right.each((i, select) => $(select).attachIndex());
                 }
 
                 if (typeof self.callbacks.startUp === 'function') {
@@ -126,42 +119,34 @@
                 }
 
                 if (!self.skipInitSort) {
-                    if (typeof self.callbacks.sort.left === 'function') {
-                        self.$left.mSort(self.callbacks.sort.left);
-                    }
-
-                    if (typeof self.callbacks.sort.right === 'function') {
-                        self.$right.each(function (i, select) {
-                            $(select).mSort(self.callbacks.sort.right);
-                        });
-                    }
+                    if (typeof self.callbacks.sort.left === 'function') self.$left.mSort(self.callbacks.sort.left);
+                    if (typeof self.callbacks.sort.right === 'function')
+                        self.$right.each((i, select) => $(select).mSort(self.callbacks.sort.right));
                 }
 
                 if (typeof self.options.updateCounts === 'function') {
                     self.options.updateCounts(self.$left, self.$right);
                 }
-
                 self.$left.trigger('dualbox:updateCounts', [self.$left, self.$right]);
 
-
-                // Append left filter
+                // Add search boxes
                 if (self.options.search && self.options.search.left) {
                     self.options.search.$left = $(self.options.search.left);
                     self.$left.before(self.options.search.$left);
                 }
-
-                // Append right filter
                 if (self.options.search && self.options.search.right) {
                     self.options.search.$right = $(self.options.search.right);
                     self.$right.before($(self.options.search.$right));
                 }
 
-                // Initialize events
+                // Bind events
                 self.events();
+
                 if (typeof self.callbacks.afterInit === 'function') {
                     self.callbacks.afterInit();
                 }
             },
+
 
             events: function () {
                 const self = this;
@@ -370,10 +355,12 @@
             moveToRight: function ($options, event, silent, skipStack) {
                 const self = this;
 
+                // capture BEFORE
+                const visibleBefore = self.$left.find('option:not(.hidden)');
+                const anchorPos = visibleBefore.index($options.last());
+
                 if (typeof self.callbacks.beforeMoveToRight === 'function' && !silent) {
-                    if (!self.callbacks.beforeMoveToRight(self.$left, self.$right, $options)) {
-                        return false;
-                    }
+                    if (!self.callbacks.beforeMoveToRight(self.$left, self.$right, $options)) return false;
                 }
 
                 if (typeof self.callbacks.moveToRight === 'function') {
@@ -398,30 +385,31 @@
                 if (typeof self.options.updateCounts === 'function' && !silent) {
                     self.options.updateCounts(self.$left, self.$right);
                 }
-
                 self.$left.trigger('dualbox:updateCounts', [self.$left, self.$right]);
 
-
+                // select next (AFTER)
                 if (self.options.autoSelectNext && !silent) {
-                    const $opts = self.$left.find('option:not(.hidden)');
-                    const idx = Math.min($options.last().index() + 1, $opts.length - 1);
-                    $opts.eq(idx).prop('selected', true).focus();
+                    const visibleAfter = self.$left.find('option:not(.hidden)');
+                    if (visibleAfter.length) {
+                        const nextIdx = Math.min(Math.max(anchorPos, 0), visibleAfter.length - 1);
+                        visibleAfter.prop('selected', false);
+                        visibleAfter.eq(nextIdx).prop('selected', true).focus();
+                    }
                 }
 
                 return self;
             },
 
+
             moveToLeft: function ($options, event, silent, skipStack) {
                 const self = this;
 
-                if (typeof self.callbacks.moveToLeft === 'function') {
-                    return self.callbacks.moveToLeft(self, $options, event, silent, skipStack);
-                }
+                // capture BEFORE
+                const visibleBefore = self.$right.find('option:not(.hidden)');
+                const anchorPos = visibleBefore.index($options.last());
 
                 if (typeof self.callbacks.beforeMoveToLeft === 'function' && !silent) {
-                    if (!self.callbacks.beforeMoveToLeft(self.$left, self.$right, $options)) {
-                        return false;
-                    }
+                    if (!self.callbacks.beforeMoveToLeft(self.$left, self.$right, $options)) return false;
                 }
 
                 self.moveFromAtoB(self.$right, self.$left, $options, event, silent, skipStack);
@@ -442,14 +430,16 @@
                 if (typeof self.options.updateCounts === 'function' && !silent) {
                     self.options.updateCounts(self.$left, self.$right);
                 }
-
                 self.$left.trigger('dualbox:updateCounts', [self.$left, self.$right]);
 
-
+                // select next (AFTER)
                 if (self.options.autoSelectNext && !silent) {
-                    const $opts = self.$left.find('option:not(.hidden)');
-                    const idx = Math.min($options.last().index() + 1, $opts.length - 1);
-                    $opts.eq(idx).prop('selected', true).focus();
+                    const visibleAfter = self.$right.find('option:not(.hidden)');
+                    if (visibleAfter.length) {
+                        const nextIdx = Math.min(Math.max(anchorPos, 0), visibleAfter.length - 1);
+                        visibleAfter.prop('selected', false);
+                        visibleAfter.eq(nextIdx).prop('selected', true).focus();
+                    }
                 }
 
                 return self;
@@ -816,6 +806,6 @@
     }
 
 
-    $.deforayDualBox.version = '2.6.1';
+    $.deforayDualBox.version = '2.6.2';
 
 }));
