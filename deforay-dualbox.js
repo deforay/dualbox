@@ -1,6 +1,6 @@
 /*!
  * deforayDualBox
- * @version 2.6.0
+ * @version 2.6.1
  * @license MIT
  * Dual listbox jQuery plugin
  * Forked from crlcu/multiselect v2.5.6
@@ -67,7 +67,15 @@
                 submitAllRight: settings.submitAllRight !== undefined ? settings.submitAllRight : true,
                 search: settings.search,
                 ignoreDisabled: settings.ignoreDisabled !== undefined ? settings.ignoreDisabled : false,
-                matchOptgroupBy: settings.matchOptgroupBy !== undefined ? settings.matchOptgroupBy : 'label'
+                matchOptgroupBy: settings.matchOptgroupBy !== undefined ? settings.matchOptgroupBy : 'label',
+                autoSelectNext: settings.autoSelectNext !== undefined ? settings.autoSelectNext : false,
+                updateCounts: typeof settings.updateCounts === 'function'
+                    ? settings.updateCounts
+                    : function ($left, $right) {
+                        // ✅ Default safe behavior
+                        $("#unselectedCount").html($left.find('option').length);
+                        $("#selectedCount").html($right.find('option').length);
+                    }
             };
 
             delete settings.keepRenderingSort, settings.submitAllLeft, settings.submitAllRight, settings.search, settings.ignoreDisabled, settings.matchOptgroupBy;
@@ -128,6 +136,13 @@
                         });
                     }
                 }
+
+                if (typeof self.options.updateCounts === 'function') {
+                    self.options.updateCounts(self.$left, self.$right);
+                }
+
+                self.$left.trigger('dualbox:updateCounts', [self.$left, self.$right]);
+
 
                 // Append left filter
                 if (self.options.search && self.options.search.left) {
@@ -380,6 +395,19 @@
                     self.callbacks.afterMoveToRight(self.$left, self.$right, $options);
                 }
 
+                if (typeof self.options.updateCounts === 'function' && !silent) {
+                    self.options.updateCounts(self.$left, self.$right);
+                }
+
+                self.$left.trigger('dualbox:updateCounts', [self.$left, self.$right]);
+
+
+                if (self.options.autoSelectNext && !silent) {
+                    const $opts = self.$left.find('option:not(.hidden)');
+                    const idx = Math.min($options.last().index() + 1, $opts.length - 1);
+                    $opts.eq(idx).prop('selected', true).focus();
+                }
+
                 return self;
             },
 
@@ -409,6 +437,19 @@
 
                 if (typeof self.callbacks.afterMoveToLeft === 'function' && !silent) {
                     self.callbacks.afterMoveToLeft(self.$left, self.$right, $options);
+                }
+
+                if (typeof self.options.updateCounts === 'function' && !silent) {
+                    self.options.updateCounts(self.$left, self.$right);
+                }
+
+                self.$left.trigger('dualbox:updateCounts', [self.$left, self.$right]);
+
+
+                if (self.options.autoSelectNext && !silent) {
+                    const $opts = self.$left.find('option:not(.hidden)');
+                    const idx = Math.min($options.last().index() + 1, $opts.length - 1);
+                    $opts.eq(idx).prop('selected', true).focus();
                 }
 
                 return self;
@@ -775,6 +816,6 @@
     }
 
 
-    $.deforayDualBox.version = '2.6.0';
+    $.deforayDualBox.version = '2.6.1';
 
 }));
