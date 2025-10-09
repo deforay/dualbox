@@ -1,0 +1,18 @@
+{
+    "name": "@deforay/dualbox",
+    "version": "2.6.0",
+    "description": "Modern dual listbox jQuery plugin — forked from crlcu/multiselect",
+    "main": "deforay-dualbox.min.js",
+    "keywords": [
+        "jquery",
+        "dual listbox",
+        "multiselect",
+        "ui"
+    ],
+    "author": "Deforay Technologies",
+    "license": "MIT",
+    "repository": {
+        "type": "git",
+        "url": "https://github.com/deforay/dualbox"
+    }
+}
