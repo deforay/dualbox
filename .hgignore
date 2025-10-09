@@ -1,0 +1,49 @@
+syntax: glob
+
+# Node / frontend build files
+node_modules/
+dist/
+build/
+npm-debug.log
+package-lock.json
+yarn.lock
+
+# System files
+.DS_Store
+Thumbs.db
+
+# IDE / editor files
+.idea/
+.vscode/
+*.swp
+*.swo
+*.sublime-workspace
+*.sublime-project
+
+# Temp and cache
+*.log
+*.tmp
+*.bak
+*.orig
+*.rej
+*.cache/
+*.map
+
+# Archive files
+*.zip
+*.tar
+*.tar.gz
+
+# OS metadata
+ehthumbs.db
+Desktop.ini
+
+# Minified output (if auto-generated locally)
+deforay-dualbox.min.js
+
+# Git mirror metadata (created by hggit)
+.git/
+.gitignore
+
+# Optional: npm release artifacts
+*.tgz
