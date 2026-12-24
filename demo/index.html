@@ -11,12 +11,14 @@
   h2 { margin: 0 0 2px; font-size: 16px; }
   p { margin: 0 0 12px; color: #6b7280; font-size: 14px; }
   section { margin-top: 24px; padding: 18px; background: #fff; border: 1px solid #e2e8f0; border-radius: 3px; }
+  button { padding: 7px 14px; font: inherit; background: #fff; border: 1px solid #cbd5e1; border-radius: 3px; cursor: pointer; }
+  .warm { --dualbox-accent: #b45309; --dualbox-hover: #fff7ed; --dualbox-height: 160px; }
   output { display: block; min-height: 1.5em; margin-top: 12px; font: 13px/1.5 ui-monospace, monospace; overflow-wrap: anywhere; }
 </style>
 </head>
 <body>
 <h1>Dualbox</h1>
-<p>Two lists side by side to choose many options. <a href="https://github.com/deforay/dualbox">Source and README</a></p>
+<p>Two lists side by side to choose many options. <a href="https://deforay.github.io/dualbox/">Docs</a> · <a href="https://github.com/deforay/dualbox">Source</a></p>
 <form id="form">
   <section>
     <h2>One select</h2>
@@ -37,17 +39,66 @@
       <optgroup label="South"><option>Clinic 3</option><option>Clinic 4</option></optgroup>
     </select>
   </section>
+  <section>
+    <h2>A limit</h2>
+    <p>This list takes three options at most. <code>beforeMoveToRight</code> stops the rest.</p>
+    <select id="limit" name="limit[]" multiple></select>
+    <output id="full"></output>
+  </section>
+  <section>
+    <h2>Your language and colours</h2>
+    <p>Set the text with <code>texts</code> and the colours with CSS variables.</p>
+    <div class="warm"><select id="french" name="french[]" multiple></select></div>
+  </section>
+  <section>
+    <h2>From your own code</h2>
+    <p>Change the select as usual, or call a method. The lists follow.</p>
+    <p>
+      <button type="button" data-do="set">Choose Red and Blue</button>
+      <button type="button" data-do="addAll">Add all</button>
+      <button type="button" data-do="undo">Undo</button>
+      <button type="button" data-do="disable">Disable or enable</button>
+      <button type="reset">Reset the form</button>
+    </p>
+    <select data-dualbox id="colours" name="colours[]" multiple>
+      <option selected>Red</option><option>Green</option><option>Blue</option><option>Yellow</option>
+    </select>
+  </section>
 </form>
 <script src="https://cdn.jsdelivr.net/npm/jquery@4.0.0/dist/jquery.min.js"></script>
 <script src="../dist/dualbox.min.js"></script>
 <script>
-  $('#fruit').append(['Apple', 'Apricot', 'Banana', 'Cherry', 'Fig', 'Grape', 'Kiwi', 'Lemon', 'Mango', 'Orange'].map((name) => new Option(name)));
-  $('#fruit').val(['Cherry', 'Mango']);
+  $('#fruit').append(['Apple', 'Apricot', 'Banana', 'Cherry', 'Fig', 'Grape', 'Kiwi', 'Lemon', 'Mango', 'Orange'].map((name) => {
+    const isChosen = ['Cherry', 'Mango'].includes(name);
+    return new Option(name, name, isChosen, isChosen);
+  }));
   $('#samples').append(Array.from({ length: 5000 }, (_, index) => new Option(`S-${String(index + 1).padStart(5, '0')}`)));
   const show = () => $('#sent').text(`The form sends: ${$('#fruit').serialize()}`);
   $('#fruit').on('change', show);
+  $('#form').on('reset', () => setTimeout(show));
   $("#fruit, #samples").dualbox();
   show();
+
+  $('#limit, #french').append(['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'].map((name) => new Option(name)));
+  $('#limit').dualbox({
+    beforeMoveToRight($left, $right, $options) {
+      const isAllowed = $right.find('option').length + $options.length <= 3;
+      $('#full').text(isAllowed ? '' : 'Three at most.');
+      return isAllowed;
+    },
+  });
+  $('#french').dualbox({
+    texts: {
+      available: 'Disponibles', selected: 'Choisis', search: 'Rechercher', rightSelected: 'Ajouter', rightAll: 'Tout ajouter',
+      leftSelected: 'Retirer', leftAll: 'Tout retirer', undo: 'Annuler', redo: 'Refaire',
+    },
+  });
+  $('[data-do]').on('click', function () {
+    const action = $(this).data('do');
+    if (action === 'set') $('#colours').val(['Red', 'Blue']).trigger('change');
+    else if (action === 'disable') $('#colours').prop('disabled', (index, isOff) => !isOff);
+    else $('#colours').dualbox(action);
+  });
 </script>
 </body>
 </html>

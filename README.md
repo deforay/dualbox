@@ -9,6 +9,8 @@ Two lists side by side to choose many options, for jQuery pages. Based on [crlcu
 - Fast with 20,000 options.
 - Works with jQuery 3 and 4. Needs no other library.
 
+Try each feature in the [live demo](https://deforay.github.io/dualbox/demo/). The same page is at `demo/index.html`.
+
 ## Install
 
 ```html
