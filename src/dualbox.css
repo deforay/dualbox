@@ -7,6 +7,10 @@
   --dualbox-radius: 3px;
   --dualbox-accent: #2563eb;
   --dualbox-hover: #eff4ff;
+  --dualbox-count-text: var(--dualbox-text);
+  --dualbox-count-surface: #f1f5f9;
+  --dualbox-selected-count-text: #fff;
+  --dualbox-selected-count-surface: var(--dualbox-accent);
 }
 
 .dualbox {
@@ -18,25 +22,27 @@
   text-align: left;
 }
 
-.dualbox-head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  margin-bottom: 6px;
-}
-
 .dualbox-title {
+  margin-bottom: 6px;
   font-weight: 600;
 }
 
+/* A bar below each list. The bar of the chosen options stands out. */
 .dualbox-count {
-  color: var(--dualbox-muted);
+  padding: 7px 12px;
+  color: var(--dualbox-count-text);
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
+  background: var(--dualbox-count-surface);
+  border: 1px solid var(--dualbox-border);
+  border-top: 0;
+  border-radius: 0 0 var(--dualbox-radius) var(--dualbox-radius);
 }
 
 .dualbox-right .dualbox-count {
-  color: var(--dualbox-accent);
-  font-weight: 600;
+  color: var(--dualbox-selected-count-text);
+  background: var(--dualbox-selected-count-surface);
+  border-color: var(--dualbox-selected-count-surface);
 }
 
 .dualbox .dualbox-search,
@@ -59,11 +65,15 @@
   border-radius: var(--dualbox-radius) var(--dualbox-radius) 0 0;
 }
 
+.dualbox .dualbox-search::placeholder {
+  color: var(--dualbox-muted);
+}
+
 .dualbox .dualbox-list {
   height: var(--dualbox-height);
   padding: 4px;
   overflow: auto;
-  border-radius: 0 0 var(--dualbox-radius) var(--dualbox-radius);
+  border-radius: 0;
 }
 
 .dualbox .dualbox-list option {

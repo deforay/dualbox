@@ -28,8 +28,9 @@
   </section>
   <section>
     <h2>5,000 options</h2>
-    <p>Type a full code such as S-00042 and press Enter. A barcode scanner does the same.</p>
-    <select id="samples" name="samples[]" multiple></select>
+    <p>Type a full code such as S-00042 and press Enter. A barcode scanner does the same. With <code>data-submit-as="json"</code> the form sends one field, for one option or for all 5,000.</p>
+    <select id="samples" name="samples" multiple data-submit-as="json"></select>
+    <output id="json"></output>
   </section>
   <section>
     <h2>Groups</h2>
@@ -73,10 +74,17 @@
     return new Option(name, name, isChosen, isChosen);
   }));
   $('#samples').append(Array.from({ length: 5000 }, (_, index) => new Option(`S-${String(index + 1).padStart(5, '0')}`)));
-  const show = () => $('#sent').text(`The form sends: ${$('#fruit').serialize()}`);
+  const show = () => $('#sent').text(`The form sends: ${decodeURIComponent($('#fruit').serialize())}`);
   $('#fruit').on('change', show);
   $('#form').on('reset', () => setTimeout(show));
-  $("#fruit, #samples").dualbox();
+  $('#fruit, #samples').dualbox();
+  const showJson = () => {
+    const { value } = document.querySelector('[name="samples"]');
+    $('#json').text(`The form sends: samples=${value.length > 80 ? `${value.slice(0, 80)}...` : value}`);
+  };
+  $('#samples').on('change', showJson);
+  $('#form').on('reset', () => setTimeout(showJson));
+  showJson();
   show();
 
   $('#limit, #french').append(['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'].map((name) => new Option(name)));
@@ -91,6 +99,7 @@
     texts: {
       available: 'Disponibles', selected: 'Choisis', search: 'Rechercher', rightSelected: 'Ajouter', rightAll: 'Tout ajouter',
       leftSelected: 'Retirer', leftAll: 'Tout retirer', undo: 'Annuler', redo: 'Refaire',
+      availableCount: '%s disponibles', selectedCount: '%s choisis',
     },
   });
   $('[data-do]').on('click', function () {

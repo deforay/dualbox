@@ -25,6 +25,9 @@
     leftAll: 'Remove all',
     undo: 'Undo',
     redo: 'Redo',
+    // Below each list. %s is the number of options.
+    availableCount: '%s available',
+    selectedCount: '%s selected',
   };
 
   // Every option has a default. Change one for every list with $.fn.dualbox.defaults.
@@ -34,6 +37,8 @@
     fireSearch: (text) => text.length > 0,
     autoSelectNext: true,
     ignoreDisabled: false,
+    // One select: 'json' sends the whole choice in one field, for any number of options.
+    submitAs: null,
     // On submit, two selects send every option of a list, or none.
     submitAllLeft: true,
     submitAllRight: true,
@@ -116,6 +121,7 @@
       this.$left = $right.length ? $(select) : $(this.copyOf(select));
       this.$right = $right.length ? $right.first() : $(this.copyOf(select));
       if (this.source) this.fill();
+      if (this.source && (options.submitAs ?? select.dataset.submitAs) === 'json') this.addField();
 
       // The page has its own buttons: keep its layout.
       this.isDrawn = !BUTTONS.some((name) => this.buttons[name].length);
@@ -161,6 +167,23 @@
       this.$right[0].replaceChildren(lists[1]);
     }
 
+    // A hidden field takes the name of the select, so every way to send the form sends it.
+    addField() {
+      this.sourceName = this.source.getAttribute('name');
+      if (!this.sourceName) return;
+      this.field = element('input', 'dualbox-field', { type: 'hidden', name: this.sourceName.replace(/\[\]$/, '') });
+      if (this.source.hasAttribute('form')) this.field.setAttribute('form', this.source.getAttribute('form'));
+      this.source.removeAttribute('name');
+      this.source.after(this.field);
+      this.writeField();
+    }
+
+    writeField() {
+      if (!this.field) return;
+      this.field.value = JSON.stringify($(this.source).val());
+      this.field.disabled = this.source.disabled;
+    }
+
     draw(select) {
       const { texts } = this.options;
       const box = element('div', 'dualbox');
@@ -173,15 +196,13 @@
 
       const panes = [['left', this.$left[0], texts.available], ['right', this.$right[0], texts.selected]].map(([side, list, title]) => {
         const pane = element('div', `dualbox-pane dualbox-${side}`);
-        const head = element('div', 'dualbox-head');
-        const name = element('span', 'dualbox-title');
-        const count = element('span', 'dualbox-count', { 'aria-live': 'polite' });
+        const name = element('div', 'dualbox-title');
+        const count = element('div', 'dualbox-count', { 'aria-live': 'polite' });
         const search = element('input', 'dualbox-search', { type: 'search', placeholder: texts.search, 'aria-label': `${texts.search}: ${title}`, autocomplete: 'off' });
         name.textContent = title;
-        head.append(name, count);
         list.setAttribute('aria-label', title);
         this.search[side] = $(search);
-        pane.append(head, search, list);
+        pane.append(name, search, list, count);
         return pane;
       });
 
@@ -316,6 +337,7 @@
 
       const $form = $((this.source ?? this.$right[0]).form ?? []);
       on($form, 'submit', () => {
+        this.writeField();
         if (this.source || !this.$right[0].isConnected) return;
         for (const side of ['left', 'right']) {
           this.search[side]?.val('');
@@ -355,9 +377,11 @@
 
     showCounts() {
       if (this.isDrawn) {
-        for (const side of ['left', 'right']) {
+        const { texts } = this.options;
+        for (const [side, text] of [['left', texts.availableCount], ['right', texts.selectedCount]]) {
           const all = this[`$${side}`][0].options;
-          const count = this.isFiltered(side) ? `${Array.from(all).filter(isShown).length} / ${all.length}` : String(all.length);
+          const number = this.isFiltered(side) ? `${Array.from(all).filter(isShown).length} / ${all.length}` : String(all.length);
+          const count = text.replace('%s', () => number);
           const place = this.box.querySelector(`.dualbox-${side} .dualbox-count`);
           if (place.textContent !== count) place.textContent = count;
         }
@@ -427,6 +451,7 @@
     // Writes the choice to the one select, which the form sends.
     save(options, isChosen) {
       for (const option of options) this.originals.get(option).selected = isChosen;
+      this.writeField();
       this.isSaving = true;
       this.source.dispatchEvent(new Event('input', { bubbles: true }));
       this.source.dispatchEvent(new Event('change', { bubbles: true }));
@@ -479,6 +504,7 @@
       this.undoStack = [];
       this.redoStack = [];
       this.fill();
+      this.writeField();
       for (const list of [this.$left[0], this.$right[0]]) list.disabled = this.source.disabled;
       this.setOrder();
       this.filter('left');
@@ -499,6 +525,10 @@
       if (this.isDrawn) this.$left.add(this.$right).removeAttr('aria-label');
       if (this.source) {
         this.observer.disconnect();
+        if (this.field) {
+          this.source.setAttribute('name', this.sourceName);
+          this.field.remove();
+        }
         $(this.source).off(events);
         this.source.classList.remove('dualbox-source');
         this.source.removeAttribute('aria-hidden');

@@ -46,7 +46,7 @@ check('one select shows as two lists and stays the field of the form', ONE, (pag
   $('#one').dualbox();
   assert.equal(page.left(), 'A,C,D');
   assert.equal(page.right(), 'B');
-  assert.equal(page.count('left'), '3');
+  assert.equal(page.count('left'), '3 available');
   assert.equal(page.sent(), 'one[]=B');
   assert.equal($('.dualbox-list[name], .dualbox-list.isRequired, .dualbox-list[id]').length, 0);
 });
@@ -90,7 +90,7 @@ check('search takes any text, and add all moves what it shows', `<form><select i
     page.type('left', text);
     assert.equal(page.left(), found);
   }
-  assert.equal(page.count('left'), '2 / 4');
+  assert.equal(page.count('left'), '2 / 4 available');
   $('.dualbox-rightAll').trigger('click');
   assert.equal(page.right(), '5" tube,Tube 2');
   page.type('left', '');
@@ -350,4 +350,49 @@ check('a selector is never read as HTML', TWO.replace('id="old"', `id="old" data
   assert.throws(() => $('#old').deforayDualBox());
   assert.throws(() => $('#old_to').dualbox({ right: '<img class=bad src=x>' }));
   assert.equal(made.includes('img') || $('.bad').length > 0, false);
+});
+
+const JSON_FORM = '<form><select id="many" name="many[]" multiple data-submit-as="json"></select></form>';
+
+for (const size of [0, 1, 1000, 5000]) {
+  check(`json: ${size} chosen options are one field`, JSON_FORM, (page) => {
+    const { $, window } = page;
+    const values = Array.from({ length: 5000 }, (_, index) => String(index));
+    $('#many').append(values.map((value) => new window.Option(value, value)));
+    $('#many').dualbox().val(values.slice(0, size)).trigger('change');
+    const sent = [...new window.FormData($('form')[0]).entries()];
+    assert.equal(sent.length, 1);
+    assert.equal(sent[0][0], 'many');
+    assert.deepEqual(JSON.parse(sent[0][1]), values.slice(0, size));
+  });
+}
+
+check('json: the field follows moves, undo, reset and disabled', ONE, async (page) => {
+  const { $ } = page;
+  const heard = [];
+  $('#one').on('change', () => heard.push($('form').serialize())).dualbox({ submitAs: 'json' });
+  assert.equal(page.sent(), 'one=["B"]');
+  $('.dualbox-rightAll').trigger('click');
+  assert.equal(page.sent(), 'one=["A","B","C","D"]');
+  assert.equal(decodeURIComponent(heard[0]), 'one=["A","B","C","D"]');
+  $('#one').dualbox('undo');
+  assert.equal(page.sent(), 'one=["B"]');
+  $('#one').dualbox('removeAll');
+  assert.equal(page.sent(), 'one=[]');
+  $('form')[0].reset();
+  await new Promise((resolve) => { setTimeout(resolve, 10); });
+  assert.equal(page.sent(), 'one=["B"]');
+  $('#one').prop('disabled', true);
+  await new Promise((resolve) => { setTimeout(resolve, 10); });
+  assert.equal(page.sent(), '');
+});
+
+check('json: any text is safe, and destroy gives the select its name back', ONE, (page) => {
+  const { $, window } = page;
+  const text = 'a,"b" & <c> é\n';
+  $('#one').append(new window.Option('x', text, true, true)).dualbox({ submitAs: 'json' });
+  assert.deepEqual(JSON.parse($('.dualbox-field').val()), ['B', text]);
+  $('#one').dualbox('destroy');
+  assert.equal($('.dualbox-field').length, 0);
+  assert.equal($('#one').attr('name'), 'one[]');
 });

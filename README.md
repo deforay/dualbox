@@ -14,8 +14,8 @@ Try each feature in the [live demo](https://deforay.github.io/dualbox/demo/). Th
 ## Install
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/deforay/dualbox@3.0.0/dist/dualbox.css">
-<script src="https://cdn.jsdelivr.net/gh/deforay/dualbox@3.0.0/dist/dualbox.min.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/deforay/dualbox@3.1.0/dist/dualbox.css">
+<script src="https://cdn.jsdelivr.net/gh/deforay/dualbox@3.1.0/dist/dualbox.min.js"></script>
 ```
 
 Load jQuery before Dualbox.
@@ -49,6 +49,30 @@ That is all. Work with the select as usual:
 
 Each move sends `change` once.
 
+## Send the choice as one field
+
+A form sends a multiple select as one field for each option. PHP reads 1,000 fields by default and drops the rest. For a long list, add `data-submit-as="json"`:
+
+```html
+<select name="samples" multiple data-dualbox data-submit-as="json">
+```
+
+The form then sends one field for any number of options:
+
+| Chosen | Sent |
+| --- | --- |
+| None | `samples=[]` |
+| One | `samples=["1"]` |
+| 1,000 | `samples=["1","2", ...]` |
+
+Read it on the server:
+
+```php
+$samples = json_decode($_POST['samples'] ?? '[]', true);
+```
+
+Check the values on the server, as with any field. If the name of the select ends in `[]`, the field has the name without it.
+
 ## Methods
 
 `.dualbox('addAll')`, `.dualbox('removeAll')`, `.dualbox('undo')`, `.dualbox('redo')`, `.dualbox('destroy')`.
@@ -72,7 +96,7 @@ Set your language once:
 $.extend($.fn.dualbox.texts, { available: 'Disponibles', selected: 'Choisis', search: 'Rechercher' });
 ```
 
-The other names are `rightSelected`, `rightAll`, `leftSelected`, `leftAll`, `undo` and `redo`. For one list, pass `.dualbox({ texts: { available: 'Samples' } })`.
+The other names are `rightSelected`, `rightAll`, `leftSelected`, `leftAll`, `undo` and `redo`. The counts below the lists are `availableCount` (`'%s available'`) and `selectedCount` (`'%s selected'`). For one list, pass `.dualbox({ texts: { available: 'Samples' } })`.
 
 ## Advanced options
 
@@ -90,6 +114,7 @@ $.fn.dualbox.defaults.fireSearch = (text) => text.length > 2;
 | `fireSearch` | function | `(text) => text.length > 0` | The search starts when this returns `true` |
 | `autoSelectNext` | boolean | `true` | Highlights the next option after a move |
 | `ignoreDisabled` | boolean | `false` | Leaves disabled options in place |
+| `submitAs` | `'json'` or `null` | `null` | `'json'` sends the choice of one select as one field |
 
 ### Callbacks
 
@@ -136,6 +161,8 @@ Give the second select the ID of the first plus `_to`. Dualbox moves the options
 ## Style
 
 Set these CSS variables on `:root` or on a parent: `--dualbox-height`, `--dualbox-text`, `--dualbox-muted`, `--dualbox-surface`, `--dualbox-border`, `--dualbox-radius`, `--dualbox-accent`, `--dualbox-hover`.
+
+The bars with the counts have their own: `--dualbox-count-text`, `--dualbox-count-surface`, `--dualbox-selected-count-text`, `--dualbox-selected-count-surface`.
 
 ## Upgrade from version 2
 
