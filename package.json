@@ -1,18 +1,23 @@
 {
-    "name": "@deforay/dualbox",
-    "version": "2.6.0",
-    "description": "Modern dual listbox jQuery plugin — forked from crlcu/multiselect",
-    "main": "deforay-dualbox.min.js",
-    "keywords": [
-        "jquery",
-        "dual listbox",
-        "multiselect",
-        "ui"
-    ],
-    "author": "Deforay Technologies",
-    "license": "MIT",
-    "repository": {
-        "type": "git",
-        "url": "https://github.com/deforay/dualbox"
-    }
+  "name": "@deforay/dualbox",
+  "version": "3.0.0",
+  "private": true,
+  "description": "Two lists side by side to choose many options, for jQuery pages.",
+  "license": "MIT",
+  "type": "module",
+  "repository": { "type": "git", "url": "git+https://github.com/deforay/dualbox.git" },
+  "scripts": {
+    "build": "node build.mjs",
+    "lint": "eslint .",
+    "test": "eslint . && node build.mjs && node --test test/*.test.mjs"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.0",
+    "eslint": "^9.39.0",
+    "globals": "^16.0.0",
+    "jquery3": "npm:jquery@^3.7.1",
+    "jquery4": "npm:jquery@^4.0.0",
+    "jsdom": "^25.0.1",
+    "terser": "^5.51.4"
+  }
 }

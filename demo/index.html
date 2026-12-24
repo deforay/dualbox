@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dualbox demo</title>
+<link rel="stylesheet" href="../dist/dualbox.css">
+<style>
+  body { max-width: 960px; margin: 0 auto; padding: 32px 20px 80px; color: #1f2937; font: 15px/1.5 system-ui, sans-serif; background: #f8fafc; }
+  h1 { margin: 0; font-size: 28px; }
+  h2 { margin: 0 0 2px; font-size: 16px; }
+  p { margin: 0 0 12px; color: #6b7280; font-size: 14px; }
+  section { margin-top: 24px; padding: 18px; background: #fff; border: 1px solid #e2e8f0; border-radius: 3px; }
+  output { display: block; min-height: 1.5em; margin-top: 12px; font: 13px/1.5 ui-monospace, monospace; overflow-wrap: anywhere; }
+</style>
+</head>
+<body>
+<h1>Dualbox</h1>
+<p>Two lists side by side to choose many options. <a href="https://github.com/deforay/dualbox">Source and README</a></p>
+<form id="form">
+  <section>
+    <h2>One select</h2>
+    <p>Double-click an option, or press Enter. Ctrl+Z takes the last move back.</p>
+    <select id="fruit" name="fruit[]" multiple></select>
+    <output id="sent"></output>
+  </section>
+  <section>
+    <h2>5,000 options</h2>
+    <p>Type a full code such as S-00042 and press Enter. A barcode scanner does the same.</p>
+    <select id="samples" name="samples[]" multiple></select>
+  </section>
+  <section>
+    <h2>Groups</h2>
+    <p>A group goes with its options.</p>
+    <select data-dualbox id="groups" name="groups[]" multiple>
+      <optgroup label="North"><option>Clinic 1</option><option selected>Clinic 2</option></optgroup>
+      <optgroup label="South"><option>Clinic 3</option><option>Clinic 4</option></optgroup>
+    </select>
+  </section>
+</form>
+<script src="https://cdn.jsdelivr.net/npm/jquery@4.0.0/dist/jquery.min.js"></script>
+<script src="../dist/dualbox.min.js"></script>
+<script>
+  $('#fruit').append(['Apple', 'Apricot', 'Banana', 'Cherry', 'Fig', 'Grape', 'Kiwi', 'Lemon', 'Mango', 'Orange'].map((name) => new Option(name)));
+  $('#fruit').val(['Cherry', 'Mango']);
+  $('#samples').append(Array.from({ length: 5000 }, (_, index) => new Option(`S-${String(index + 1).padStart(5, '0')}`)));
+  const show = () => $('#sent').text(`The form sends: ${$('#fruit').serialize()}`);
+  $('#fruit').on('change', show);
+  $("#fruit, #samples").dualbox();
+  show();
+</script>
+</body>
+</html>
